@@ -1,0 +1,15 @@
+# Dependencies & build
+node_modules/
+dist/
+dist-ssr/
+
+# Local env
+.env
+.env.local
+.env.*.local
+
+# IDE & CMake artifacts from other branches
+.idea/
+.vscode/
+cmake-build-*/
+.DS_Store

@@ -1,0 +1,6 @@
+{
+  "name": "servd — Documentation",
+  "description": "Documentation officielle du framework serveur asynchrone M2M C++20 servd basé sur io_uring, coroutines et chiffrement X25519 + AES-256-GCM.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
