@@ -7,7 +7,7 @@
 ```
 Offset  Taille  Champ
 0       2       command_id       (uint16_t)
-2       2       flags            (uint16_t)  — réservé
+2       2       flags            (uint16_t)  - réservé
 4       4       payload_length   (uint32_t)
 8       8       session_id       (uint64_t)
 ```

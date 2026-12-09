@@ -3,17 +3,17 @@
 ## Prérequis
 
 - Linux ≥ 5.1, CMake ≥ 3.16, compilateur C++20 (GCC ≥ 11 / Clang ≥ 14)
-- `libbotan-3-dev` et `liburing-dev`
+- `libbotan-3-dev`, `liburing-dev`, `libsystemd-dev` et `pkg-config`
 
 ```bash
 # Debian/Ubuntu
-sudo apt install cmake g++ libbotan-3-dev liburing-dev
+sudo apt install cmake g++ libbotan-3-dev liburing-dev libsystemd-dev pkg-config
 ```
 
 ## Compilation
 
 ```bash
-git clone <url> servd
+git clone https://github.com/nnoah29/servd.git servd
 cd servd
 cmake -B build && cmake --build build
 ```
@@ -24,7 +24,6 @@ Produit : `build/servd` (exécutable) + `build/libservd_core.a` (bibliothèque s
 
 ```cpp
 #include <servd/Server.hpp>
-#include <Logger/Logger.hpp>
 
 using namespace servd;
 
@@ -35,8 +34,8 @@ int main() {
 
     app.enable_tcp(8080)
        .add_command(CMD_PING, [](Context& ctx) -> Task<ResponseFrame> {
-            LOG(INFO, "PING reçu via %d", (int)ctx.current_transport());
-            return { { 0, ctx.payload() } };
+            auto payload = ctx.payload();
+            co_return ResponseFrame{0, std::vector<std::byte>(payload.begin(), payload.end())};
        });
 
     app.init();
@@ -46,7 +45,7 @@ int main() {
 
 ```bash
 cmake -B build && cmake --build build
-sudo ./build/servd
+./build/servd
 ```
 
 ## Test rapide

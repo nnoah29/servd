@@ -19,8 +19,8 @@ target_link_libraries(my_app PRIVATE servd::servd_core)
 
 ```cmake
 include(cmake/CPM.cmake)
-CPMAddPackage(NAME servd GITHUB_REPOSITORY user/servd VERSION 0.1.0)
-target_link_libraries(my_app PRIVATE servd::servd_core)
+CPMAddPackage(NAME servd GITHUB_REPOSITORY nnoah29/servd GIT_TAG master)
+target_link_libraries(my_app PRIVATE servd_core)
 ```
 
 ### Via add_subdirectory
@@ -40,7 +40,7 @@ target_link_libraries(my_app PRIVATE servd_core)
 #include <servd/auth/*.hpp>        // Implémentations d'auth
 #include <servd/store/*.hpp>       // Implémentations de stores
 #include <servd/crypto/*.hpp>      // Chiffrement
-#include <Logger/Logger.hpp>       // Journalisation
+#include <servd/Logger.hpp>        // Journalisation
 ```
 
 ## Structure de projet minimale

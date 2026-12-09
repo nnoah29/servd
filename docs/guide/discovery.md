@@ -38,5 +38,5 @@ print(f"Serveur à {addr[0]}: TCP {tcp} UDP {udp}")
 
 ## Notes
 
-- Nécessite `CAP_NET_ADMIN` ou `root` pour le broadcast UDP
+- Le socket de découverte active `SO_BROADCAST`. Cette option ne requiert pas à elle seule `CAP_NET_ADMIN` ; les règles réseau locales peuvent toutefois limiter le broadcast.
 - Le `magic_number` permet de filtrer les serveurs sur un réseau partagé

@@ -2,6 +2,8 @@
 
 ## Serveur de chat
 
+Cet extrait suppose que `encode()` convertit un texte en `std::vector<std::byte>`.
+
 ```cpp
 constexpr uint16_t CMD_AUTH = 0x01;
 constexpr uint16_t CMD_MSG  = 0x02;
@@ -12,18 +14,18 @@ app.enable_tcp(8080)
    .add_command(CMD_AUTH, [](Context& ctx) -> Task<ResponseFrame> {
         std::string name((char*)ctx.payload().data(), ctx.payload().size());
         ctx.session().set_authenticated(true, name);
-        LOG(INFO, "%s a rejoint le chat", name.c_str());
-        return { { 0, encode("Bienvenue " + name) } };
-   })
-   .add_command(CMD_MSG, [](Context& ctx) -> Task<ResponseFrame> {
+        SERVD_LOG(Logger::LogLevel::INFO, "%s a rejoint le chat", name.c_str());
+        co_return ResponseFrame{0, encode("Bienvenue " + name)};
+   });
+app.add_command(CMD_MSG, [&app](Context& ctx) -> Task<ResponseFrame> {
         std::string msg((char*)ctx.payload().data(), ctx.payload().size());
         std::string full = std::string(ctx.session().user_identifier()) + ": " + msg;
         // Diffuser à tous sauf à l'expéditeur
-        co_await broadcast_if(CMD_BCAST, encode(full),
+        co_await app.broadcast_if(CMD_BCAST, encode(full),
             [sid = ctx.header().session_id](const Session& s) {
                 return s.is_authenticated() && s.id() != sid;
             });
-        return { { 0, {} } };
+        co_return ResponseFrame{0, {}};
    });
 ```
 
@@ -64,5 +66,5 @@ time.sleep(60)
 ```
 
 Voir aussi :
-- `examples/client_test.py` — client de test complet
-- `examples/test_encryption.py` — client avec chiffrement X25519 + AES-GCM
+- `examples/client_test.py` - client de test complet
+- `examples/test_encryption.py` - client avec chiffrement X25519 + AES-GCM

@@ -42,13 +42,13 @@ log_file=/var/log/servd.log
 ## Journalisation
 
 ```cpp
-#include <Logger/Logger.hpp>
+#include <servd/Logger.hpp>
 
-Logger::setLevel(LogLevel::DEBUG);   // DEBUG, INFO, WARN, ERROR
-Logger::setLogFile("/var/log/servd.log");
+servd::Logger::setLevel(servd::Logger::LogLevel::DEBUG);   // DEBUG, INFO, WARN, ERROR
+servd::Logger::setLogFile("/var/log/servd.log");
 
-LOG(INFO, "Serveur démarré sur le port %d", port);
-LOGS(ERROR, "Erreur: " << message);  // alternative stream
+SERVD_LOG(servd::Logger::LogLevel::INFO, "Serveur démarré sur le port %d", port);
+SERVD_LOGS(servd::Logger::LogLevel::ERROR, "Erreur: %s", message.c_str());
 ```
 
 Les logs sont colorés sur la sortie TTY, sans couleur dans le fichier.

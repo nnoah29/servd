@@ -116,7 +116,7 @@ def main():
                     break
 
     except ConnectionRefusedError:
-        print("[-] Connection refused — is the server running?")
+        print("[-] Connection refused - is the server running?")
     except ConnectionError as ce:
         print(f"[-] Network error: {ce}")
     except Exception as e:

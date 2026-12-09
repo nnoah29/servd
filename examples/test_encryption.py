@@ -100,7 +100,7 @@ def main():
 
     # ── Verification ─────────────────────────────────────
     if inner_cmd == CMD_PING:
-        print("✅ TEST PASSED — X25519 handshake + AES-256-GCM functional")
+        print("✅ TEST PASSED - X25519 handshake + AES-256-GCM functional")
     else:
         print(f"❌ Error: unexpected command {inner_cmd:#x}")
         sys.exit(1)

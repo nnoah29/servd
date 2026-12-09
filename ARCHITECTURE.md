@@ -8,11 +8,11 @@ This document describes the internal architecture of servd in detail. It is inte
 
 servd follows three core principles:
 
-1. **Separation of Concerns** — The framework handles all I/O, sessions, authentication dispatching, and transport. The developer provides only business logic (handlers, authenticators, session stores).
+1. **Separation of Concerns** - The framework handles all I/O, sessions, authentication dispatching, and transport. The developer provides only business logic (handlers, authenticators, session stores).
 
-2. **Inversion of Control (IoC)** — The framework owns the event loop and calls user code via injected interfaces (`IAuthenticator`, `ISessionStore`) and registered handlers. The developer never touches a file descriptor.
+2. **Inversion of Control (IoC)** - The framework owns the event loop and calls user code via injected interfaces (`IAuthenticator`, `ISessionStore`) and registered handlers. The developer never touches a file descriptor.
 
-3. **Zero-Copy, Zero-Allocation Hot Path** — The frame payload is delivered as a `std::span<const std::byte>` pointing directly into the receive buffer. No allocation, no parsing. The `Context` object lives on the coroutine stack frame.
+3. **Zero-Copy, Zero-Allocation Hot Path** - The frame payload is delivered as a `std::span<const std::byte>` pointing directly into the receive buffer. No allocation, no parsing. The `Context` object lives on the coroutine stack frame.
 
 ---
 
@@ -42,7 +42,7 @@ servd follows three core principles:
 ┌─────────────────────────▼─────────────────────────────────────┐
 │                  UringEngine (detail/Engine.hpp)               │
 │  ┌─────────────────────────────────────────────────────────┐  │
-│  │  io_uring Event Loop (single thread, no mutex)          │  │
+│  │  io_uring Event Loop (single thread)                   │  │
 │  │                                                         │  │
 │  │  ┌─────────────┐  ┌──────────────┐  ┌───────────────┐  │  │
 │  │  │ accept loop  │  │  TCP client  │  │  UDP loop     │  │  │
@@ -66,8 +66,8 @@ servd follows three core principles:
 
 Traditional Linux I/O (epoll, select, poll) requires **two syscalls per I/O operation**: one to submit, one to reap. `io_uring` reduces this to **one** by using two shared ring buffers between kernel and userspace:
 
-- **Submission Queue (SQ)** — the application posts I/O requests (read, write, accept, timeout)
-- **Completion Queue (CQ)** — the kernel posts completed results
+- **Submission Queue (SQ)** - the application posts I/O requests (read, write, accept, timeout)
+- **Completion Queue (CQ)** - the kernel posts completed results
 
 This eliminates syscall overhead entirely for high-throughput workloads.
 
@@ -102,10 +102,10 @@ There is exactly **no callback, no lambda, no heap allocation** in this path.
 
 ### 3.3 Single-Threaded Design
 
-The entire server runs on **one thread**. There are zero mutexes in the I/O path:
+The I/O event loop runs on **one thread**. Normal socket operations and coroutine handlers execute there; optional worker-thread tasks use synchronization when posting completions back to the event loop:
 - Each client has its own coroutine stack frame
 - Each coroutine suspends at `co_await` points and resumes when its I/O completes
-- The `run()` loop is the single scheduler — it processes CQEs and resumes the corresponding coroutines
+- The `run()` loop is the single scheduler - it processes CQEs and resumes the corresponding coroutines
 
 This avoids all lock contention, false sharing, and context-switching overhead.
 
@@ -147,7 +147,7 @@ start_udp_loop(udp_fd)
   │   └─ session_store_.save(session)
 ```
 
-UDP is connectionless — every datagram creates a temporary `UringUdpConnection` object for the duration of `process_command`.
+UDP is connectionless - every datagram creates a temporary `UringUdpConnection` object for the duration of `process_command`.
 
 ---
 
@@ -183,7 +183,7 @@ Inside `process_command()`, the flow is:
 
 The lifecycle:
 1. Every incoming frame carries a `session_id` (set by the client)
-2. The engine calls `store->get_or_create(session_id)` — either returns existing or creates a new one
+2. The engine calls `store->get_or_create(session_id)` - either returns existing or creates a new one
 3. The developer can modify the session inside the handler:
    ```cpp
    ctx.session().set_authenticated(true, "alice");
@@ -232,7 +232,7 @@ The `Context` class contains a `std::unordered_map<std::string, std::any>` calle
 
 - **Why `std::any`?** It can hold any type safely. The `get<T>()` method performs runtime type checking and throws `std::bad_any_cast` on mismatch.
 
-- **Lifetime:** The property bag lives exactly as long as the `Context` object — from after `process_command()` creates it until the handler returns. It is destroyed when the coroutine frame is destroyed, so no manual cleanup is needed.
+- **Lifetime:** The property bag lives exactly as long as the `Context` object - from after `process_command()` creates it until the handler returns. It is destroyed when the coroutine frame is destroyed, so no manual cleanup is needed.
 
 ---
 
@@ -315,18 +315,18 @@ src/Server.cpp               ← Server public API implementation
 ```
 
 Dependencies:
-- **`liburing`** — io_uring syscall wrappers (only dependency)
-- **C++20 Standard Library** — coroutines, any, span, format
+- **`liburing`** - io_uring syscall wrappers (only dependency)
+- **C++20 Standard Library** - coroutines, any, span, format
 
 No Boost, no OpenSSL, no protobuf.
 
-### Concurrency — `when_all` and `co_start`
+### Concurrency - `when_all` and `co_start`
 
 Two higher-level concurrency helpers are built on top of `Task<T>`:
 
-- **`when_all(tasks...)`** — launches N coroutines concurrently (bypassing `Task`'s lazy `initial_suspend`). Each task is wrapped in a small internal `WhenAllTask<T>` coroutine that `co_await`s the original task, stores the result in a shared state, and atomically decrements a counter in its `final_suspend`. When the counter reaches zero, the last wrapper resumes the `when_all` caller. Exceptions from any task are captured and rethrown.
+- **`when_all(tasks...)`** - launches N coroutines concurrently (bypassing `Task`'s lazy `initial_suspend`). Each task is wrapped in a small internal `WhenAllTask<T>` coroutine that `co_await`s the original task, stores the result in a shared state, and atomically decrements a counter in its `final_suspend`. When the counter reaches zero, the last wrapper resumes the `when_all` caller. Exceptions from any task are captured and rethrown.
 
-- **`co_start(task)`** — eagerly resumes a `Task<T>` without setting a continuation, useful for fire-and-forget scenarios. The `Task` object must outlive the started coroutine.
+- **`co_start(task)`** - eagerly resumes a `Task<T>` without setting a continuation, useful for fire-and-forget scenarios. The `Task` object must outlive the started coroutine.
 
 ---
 
@@ -344,9 +344,9 @@ Single thread runs:
 └─ Coroutine E (periodic timer)
 ```
 
-All coroutines are interleaved on the same thread. The `run()` loop acts as a cooperative scheduler — each coroutine yields at `co_await` points and resumes when its I/O completes.
+All coroutines are interleaved on the same thread. The `run()` loop acts as a cooperative scheduler - each coroutine yields at `co_await` points and resumes when its I/O completes.
 
-**There is no preemption and no mutex in the hot path.** This keeps the design simple and eliminates concurrency bugs.
+**There is no preemption on the event loop.** When optional worker threads are enabled, synchronization protects their work queue and io_uring submissions; application code must still handle shared state accessed from those workers.
 
 ### 13.2 Optional Thread Pool for Blocking Operations
 
@@ -377,7 +377,7 @@ Event loop thread                    Worker thread
         └─ continue processing result          │
 ```
 
-The worker thread does **not** directly call `coroutine_handle::resume()` — it submits an `io_uring NOP` operation to the kernel ring. The event loop picks up the resulting CQE on its own thread and resumes the coroutine. This guarantees that **all coroutine execution stays on the event-loop thread**, preserving the single-threaded programming model.
+The worker thread does **not** directly call `coroutine_handle::resume()` - it submits an `io_uring NOP` operation to the kernel ring. The event loop picks up the resulting CQE on its own thread and resumes the coroutine. This guarantees that **all coroutine execution stays on the event-loop thread**, preserving the single-threaded programming model.
 
 ### 13.3 Thread Safety Summary
 
