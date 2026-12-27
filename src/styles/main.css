@@ -419,17 +419,17 @@ select:focus-visible,
   top: 64px;
   z-index: 20;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 32px;
-  margin-bottom: 24px;
+  margin-bottom: 0;
   padding-block: 12px;
   background: var(--bg);
 }
 
-.docs-header-bar > div {
-  flex: 1;
-  min-width: 0;
+.docs-header-bar + .section-sub {
+  margin-top: 8px;
+  margin-bottom: 24px;
 }
 
 .docs-filter-button-mobile {
@@ -462,7 +462,7 @@ select:focus-visible,
 /* Left Sidebar */
 .docs-sidebar {
   position: sticky;
-  top: 220px;
+  top: 160px;
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -890,7 +890,7 @@ select:focus-visible,
 /* Right TOC */
 .docs-toc {
   position: sticky;
-  top: 88px;
+  top: 160px;
 }
 
 .docs-toc-content {

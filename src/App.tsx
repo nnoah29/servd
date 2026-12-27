@@ -36,7 +36,8 @@ const UI_COPY = {
     tocSidebarAria: 'Sommaire de la documentation',
     onThisPage: 'Sur cette page',
     footerTag: 'Des serveurs rapides, sans effort',
-    footerCopy: 'Licence MIT · © 2026 Noah',
+    footerCopy: 'Licence MIT · © 2026',
+    footerAuthor: 'Noah',
   },
   en: {
     pageTitle: 'servd - C++20 M2M Server Framework Documentation',
@@ -61,7 +62,8 @@ const UI_COPY = {
     tocSidebarAria: 'Documentation contents',
     onThisPage: 'On this page',
     footerTag: 'Fast servers, zero friction',
-    footerCopy: 'MIT License · © 2026 Noah',
+    footerCopy: 'MIT License · © 2026',
+    footerAuthor: 'Noah',
   },
 } as const;
 
@@ -323,10 +325,7 @@ export default function App() {
         <section id="documentation" ref={docsSectionRef} className="docs-section">
           <div className="container">
             <div className="docs-header-bar">
-              <div>
-                <h2 className="section-title">{t.docsTitle}</h2>
-                <p className="section-sub">{t.docsSub}</p>
-              </div>
+              <h2 className="section-title">{t.docsTitle}</h2>
               <button
                 type="button"
                 className="btn btn-ghost btn-sm docs-filter-button-mobile"
@@ -335,6 +334,7 @@ export default function App() {
                 {t.filterChapters}
               </button>
             </div>
+            <p className="section-sub">{t.docsSub}</p>
 
             <div className="docs-mobile-select-wrap">
               <label htmlFor="mobile-chapter-select" className="doc-meta-line">
@@ -421,7 +421,10 @@ export default function App() {
         <div className="container footer-inner">
           <span className="footer-brand">servd</span>
           <span className="footer-tag">{t.footerTag}</span>
-          <span className="footer-copy">{t.footerCopy}</span>
+          <span className="footer-copy">
+            {t.footerCopy}{' '}
+            <a href="https://toffanoah.com/en">{t.footerAuthor}</a>
+          </span>
         </div>
       </footer>
 
