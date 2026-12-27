@@ -415,16 +415,25 @@ select:focus-visible,
 }
 
 .docs-header-bar {
+  position: sticky;
+  top: 64px;
+  z-index: 20;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 32px;
-  margin-bottom: 40px;
+  margin-bottom: 24px;
+  padding-block: 12px;
+  background: var(--bg);
 }
 
 .docs-header-bar > div {
   flex: 1;
   min-width: 0;
+}
+
+.docs-filter-button-mobile {
+  display: none;
 }
 
 .docs-mobile-select-wrap {
@@ -453,7 +462,7 @@ select:focus-visible,
 /* Left Sidebar */
 .docs-sidebar {
   position: sticky;
-  top: 88px;
+  top: 220px;
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -882,8 +891,15 @@ select:focus-visible,
 .docs-toc {
   position: sticky;
   top: 88px;
+}
+
+.docs-toc-content {
   padding-left: 16px;
   border-left: 1px solid var(--border);
+}
+
+.docs-filter-button {
+  margin-bottom: 16px;
 }
 
 .docs-toc-title {
@@ -1099,6 +1115,14 @@ select:focus-visible,
 
 /* Responsive Breakpoints */
 @media (max-width: 1120px) {
+  .docs-filter-button {
+    display: none;
+  }
+
+  .docs-filter-button-mobile {
+    display: inline-flex;
+  }
+
   .docs-layout {
     grid-template-columns: 240px minmax(0, 1fr);
   }
@@ -1116,6 +1140,10 @@ select:focus-visible,
   .docs-header-bar {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .docs-filter-button-mobile {
+    align-self: flex-start;
   }
 
   .docs-mobile-select-wrap {

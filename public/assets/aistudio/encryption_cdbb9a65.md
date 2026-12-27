@@ -45,5 +45,5 @@ Voir `examples/test_encryption.py` pour une implémentation complète.
 
 - La clé AES est dérivée du shared secret X25519 (SHA-256 des 32 bytes)
 - Chaque message utilise un IV aléatoire de 12 bytes
-- Le chiffrement n'est **pas obligatoire** — utilisez-le seulement si vous en avez besoin
+- Le chiffrement n'est **pas obligatoire** - utilisez-le seulement si vous en avez besoin
 - Impossible d'utiliser les IDs 0x00F0–0x00FF pour vos commandes (réservés)

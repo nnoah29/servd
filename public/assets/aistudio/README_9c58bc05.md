@@ -1,6 +1,6 @@
-# servd — M2M Asynchronous Server Framework
+# servd - M2M Asynchronous Server Framework
 
-**servd** is a high-performance asynchronous server framework for **Machine-to-Machine** (M2M) communication, IoT, and distributed systems. Written in C++20, it leverages **Linux `io_uring`** and **C++20 Coroutines** to deliver minimal latency and maximal throughput — all without a single mutex in the hot path.
+**servd** is a high-performance asynchronous server framework for **Machine-to-Machine** (M2M) communication, IoT, and distributed systems. Written in C++20, it leverages **Linux `io_uring`** and **C++20 Coroutines** to deliver minimal latency and maximal throughput - all without a single mutex in the hot path.
 
 ---
 
@@ -10,17 +10,17 @@
 |---------|-------------|
 | **TCP / UDP / Unix Sockets** | Unified transport on a single `io_uring` loop |
 | **C++20 Coroutines** | Async I/O without callback hell |
-| **Zero-Copy Binary Protocol** | 16-byte frame header, raw payload as `std::span` — no parsing overhead |
+| **Zero-Copy Binary Protocol** | 16-byte frame header, raw payload as `std::span` - no parsing overhead |
 | **O(1) Routing** | `command_id` → direct array index |
 | **Injectable Session Store** | Default `InMemorySessionStore`, bring your own via `ISessionStore` |
 | **Injectable Authentication** | Default checks `session.is_authenticated()`, bring your own strategy via `IAuthenticator` |
-| **Per-Request Property Bag** | `ctx.set<T>()` / `ctx.get<T>()` via `std::any` — pass data from authenticator to handler |
+| **Per-Request Property Bag** | `ctx.set<T>()` / `ctx.get<T>()` via `std::any` - pass data from authenticator to handler |
 | **Push Events** | Server can push unsolicited frames to a client mid-request |
 | **Broadcast** | `broadcast()` / `broadcast_if(predicate)` to all connected clients |
-| **Periodic Timers** | Async timers via `IORING_OP_TIMEOUT` — no extra threads |
-| **Concurrent Task Combinator** | `when_all()` — launch N coroutines in parallel, await all results |
+| **Periodic Timers** | Async timers via `IORING_OP_TIMEOUT` - no extra threads |
+| **Concurrent Task Combinator** | `when_all()` - launch N coroutines in parallel, await all results |
 | **Thread Pool** | Offload blocking calls (`popen`, `opendir`, ALSA) to worker threads |
-| **Fire-and-Forget** | `co_start()` / `Task::start()` — eager launch without awaiting |
+| **Fire-and-Forget** | `co_start()` / `Task::start()` - eager launch without awaiting |
 | **Network Discovery** | UDP broadcast-based zero-config (optional) |
 | **Config File** | `.env`-style configuration |
 
@@ -54,7 +54,7 @@ int main() {
     });
 
     app.add_command(CMD_LOGIN, [](servd::Context& ctx) -> Task<servd::ResponseFrame> {
-        // Parse ctx.payload() — your own protocol
+        // Parse ctx.payload() - your own protocol
         ctx.session().set_authenticated(true, "user_42");
         co_return servd::ResponseFrame{0, {}};
     }).require_auth().tcp_only();
@@ -88,7 +88,7 @@ sudo ./build/servd          # requires CAP_NET_ADMIN for io_uring + discovery
 
 ## Integration Into Your Project
 
-### Option A — CPM (recommended)
+### Option A - CPM (recommended)
 
 Add to your `CMakeLists.txt`:
 
@@ -100,7 +100,7 @@ CPMAddPackage("gh:nnoah29/servd@0.1.0")
 target_link_libraries(my_app PRIVATE servd::servd_core)
 ```
 
-### Option B — find_package (after install)
+### Option B - find_package (after install)
 
 ```bash
 # Build and install servd once
@@ -116,7 +116,7 @@ find_package(servd REQUIRED)
 target_link_libraries(my_app PRIVATE servd::servd_core)
 ```
 
-### Option C — git submodule / add_subdirectory
+### Option C - git submodule / add_subdirectory
 
 ```bash
 git submodule add https://github.com/nnoah29/servd extern/servd
@@ -140,7 +140,7 @@ Every frame exchanged over the wire has this 16-byte header:
 | 4 | `uint32_t` | `payload_length` | Size of the payload in bytes |
 | 8 | `uint64_t` | `session_id` | Session identifier (survives reconnections) |
 
-The payload follows immediately as raw bytes. There is no built-in serialization — you define your own protocol on top of this frame. Examples: raw C structs, Protocol Buffers, FlatBuffers, CBOR, JSON, etc.
+The payload follows immediately as raw bytes. There is no built-in serialization - you define your own protocol on top of this frame. Examples: raw C structs, Protocol Buffers, FlatBuffers, CBOR, JSON, etc.
 
 ---
 
@@ -233,7 +233,7 @@ The handler code is **identical** to the binary mode. Only the `enable_tcp` line
 
 ## Encryption & Security (AES-256-GCM + X25519)
 
-servd provides built-in **end-to-end encryption** per session using **X25519** key agreement and **AES-256-GCM** authenticated encryption — all powered by **Botan 3** (no OpenSSL).
+servd provides built-in **end-to-end encryption** per session using **X25519** key agreement and **AES-256-GCM** authenticated encryption - all powered by **Botan 3** (no OpenSSL).
 
 ### How It Works
 
@@ -295,7 +295,7 @@ When the server receives a `CMD_ENCRYPTED_MESSAGE`:
 6. Send back CMD_ENCRYPTED_MESSAGE with [IV + tag + ciphertext]
 ```
 
-The tag is verified automatically by Botan — if authentication fails, the connection is dropped immediately.
+The tag is verified automatically by Botan - if authentication fails, the connection is dropped immediately.
 
 ### Client Implementation Guide
 
@@ -358,7 +358,7 @@ const std::array<uint8_t, 32>& aes_key() const;    // retrieve AES session key
 | **Key freshness** | New X25529 key pair on every handshake (ephemeral-ephemeral) |
 | **Nonce uniqueness** | Server generates a cryptographic random IV per message (12 bytes via `getrandom`) |
 | **Integrity** | AES-GCM tag rejects tampered or replayed ciphertexts |
-| **Forward secrecy** | Ephemeral X25519 keys are not persisted — past traffic cannot be decrypted after session end |
+| **Forward secrecy** | Ephemeral X25519 keys are not persisted - past traffic cannot be decrypted after session end |
 | **No cleartext commands** | Every frame with `CMD_ENCRYPTED_MESSAGE` is fully authenticated and encrypted |
 
 ---
@@ -411,7 +411,7 @@ Session& session() const;                     // Current session (persistent dat
 TransportType current_transport() const;      // TCP / UDP / UNIX
 Task<void> push_event(uint16_t cmd, bytes);   // Send unsolicited frame to client
 
-// Property bag — pass data between authenticator and handler
+// Property bag - pass data between authenticator and handler
 template<typename T> void set(const std::string& key, T&& value);
 template<typename T> T get(const std::string& key) const;        // throws if missing
 template<typename T> const T* get_if(const std::string& key) const;  // nullptr if missing
@@ -449,15 +449,15 @@ void stop();   // Signal the loop to exit
 
 ```cpp
 // Launch N tasks in parallel, await all results.
-// Heterogeneous version — each type is preserved:
+// Heterogeneous version - each type is preserved:
 template<typename... Ts>
 Task<std::tuple<Ts...>> when_all(Task<Ts>... tasks);
 
-// Homogeneous version — all same type T:
+// Homogeneous version - all same type T:
 template<typename T>
 Task<std::vector<T>> when_all(std::vector<Task<T>> tasks);
 
-// Fire-and-forget — start a coroutine without awaiting it:
+// Fire-and-forget - start a coroutine without awaiting it:
 template<typename T>
 void co_start(Task<T>& task);
 ```
@@ -476,7 +476,7 @@ public:
 
 // Usage inside a handler:
 auto result = co_await pool.enqueue([&]() {
-    return readGpuInfo();  // popen, opendir, ALSA — blocking code
+    return readGpuInfo();  // popen, opendir, ALSA - blocking code
 });
 // The server continues serving other clients while f() runs
 // on a worker thread. When done, the coroutine resumes on the
@@ -608,4 +608,4 @@ servd/
 
 ## License
 
-MIT — see LICENSE file.
+MIT - see LICENSE file.

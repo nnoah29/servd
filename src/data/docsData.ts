@@ -909,7 +909,7 @@ time.sleep(60)`,
         type: 'code',
         language: 'text',
         filename: 'LICENSE',
-        code: `MIT License — Copyright (c) 2026 Noah
+        code: `MIT License - Copyright (c) 2026 Noah
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

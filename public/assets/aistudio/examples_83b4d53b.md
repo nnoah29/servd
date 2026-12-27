@@ -64,5 +64,5 @@ time.sleep(60)
 ```
 
 Voir aussi :
-- `examples/client_test.py` — client de test complet
-- `examples/test_encryption.py` — client avec chiffrement X25519 + AES-GCM
+- `examples/client_test.py` - client de test complet
+- `examples/test_encryption.py` - client avec chiffrement X25519 + AES-GCM

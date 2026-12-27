@@ -367,7 +367,7 @@ def send_encrypted(sock, inner_cmd, inner_payload, session_id):
       { type: 'h2', id: 'push-handler', text: 'Push from a Handler' },
       {
         type: 'p',
-        text: 'Inside any handler, ctx.push_event() sends an asynchronous unsolicited frame to the current session client—even before the final co_return.',
+        text: 'Inside any handler, ctx.push_event() sends an asynchronous unsolicited frame to the current session client-even before the final co_return.',
       },
       {
         type: 'code',
@@ -873,7 +873,7 @@ time.sleep(60)`,
         type: 'code',
         language: 'text',
         filename: 'LICENSE',
-        code: `MIT License — Copyright (c) 2026 Noah
+        code: `MIT License - Copyright (c) 2026 Noah
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

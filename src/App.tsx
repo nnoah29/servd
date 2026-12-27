@@ -14,7 +14,7 @@ const DOC_CATEGORIES: DocCategory[] = ['Démarrage', 'Guides', 'Référence'];
 
 const UI_COPY = {
   fr: {
-    pageTitle: 'servd — Documentation du framework serveur M2M C++20',
+    pageTitle: 'servd - Documentation du framework serveur M2M C++20',
     homeAria: 'Accueil servd',
     navAria: 'Navigation principale',
     navStart: 'Démarrage',
@@ -30,7 +30,7 @@ const UI_COPY = {
     searchBtn: 'Rechercher',
     docsTitle: 'Guides & Documentation',
     docsSub:
-      'servd est un framework serveur C++20 conçu pour connecter vos machines et services en temps réel, avec chiffrement intégré et latence minimale.',
+      'servd sert à construire le serveur qui fait communiquer vos machines et vos services. Chaque appareil se connecte au serveur pour envoyer des données, recevoir des commandes et publier des événements en temps réel. Le framework fournit les échanges réseau, l’authentification, les sessions et le chiffrement : votre application définit ce que les appareils doivent faire, sans réécrire toute la plomberie serveur.',
     filterChapters: 'Filtrer les chapitres (⌘K)',
     activeChapter: 'Chapitre actif',
     tocSidebarAria: 'Sommaire de la documentation',
@@ -39,7 +39,7 @@ const UI_COPY = {
     footerCopy: 'Licence MIT · © 2026 Noah',
   },
   en: {
-    pageTitle: 'servd — C++20 M2M Server Framework Documentation',
+    pageTitle: 'servd - C++20 M2M Server Framework Documentation',
     homeAria: 'servd home',
     navAria: 'Main navigation',
     navStart: 'Quick Start',
@@ -55,7 +55,7 @@ const UI_COPY = {
     searchBtn: 'Search',
     docsTitle: 'Guides & Documentation',
     docsSub:
-      'servd is a C++20 server framework designed to connect your machines and services in real time, with built-in encryption and minimal latency.',
+      'servd helps you build the server that lets your machines and services communicate. Each device connects to the server to send data, receive commands, and publish events in real time. The framework provides networking, authentication, sessions, and encryption, so your application can define what devices do without rebuilding the server plumbing.',
     filterChapters: 'Filter chapters (⌘K)',
     activeChapter: 'Active chapter',
     tocSidebarAria: 'Documentation contents',
@@ -329,7 +329,7 @@ export default function App() {
               </div>
               <button
                 type="button"
-                className="btn btn-ghost btn-sm"
+                className="btn btn-ghost btn-sm docs-filter-button-mobile"
                 onClick={() => setSearchOpen(true)}
               >
                 {t.filterChapters}
@@ -348,7 +348,7 @@ export default function App() {
               >
                 {chapters.map((ch) => (
                   <option key={ch.id} value={ch.id}>
-                    {CATEGORY_LABELS[lang][ch.category]} — {ch.title}
+                    {CATEGORY_LABELS[lang][ch.category]} - {ch.title}
                   </option>
                 ))}
               </select>
@@ -390,18 +390,27 @@ export default function App() {
               </div>
 
               <aside className="docs-toc" aria-label={t.onThisPage}>
-                <div className="docs-toc-title">{t.onThisPage}</div>
-                <nav className="docs-toc-list">
-                  {chapterHeadings.map((h) => (
-                    <a
-                      key={h.id}
-                      href={`#${h.id}`}
-                      className="docs-toc-link"
-                    >
-                      {h.text}
-                    </a>
-                  ))}
-                </nav>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm docs-filter-button"
+                  onClick={() => setSearchOpen(true)}
+                >
+                  {t.filterChapters}
+                </button>
+                <div className="docs-toc-content">
+                  <div className="docs-toc-title">{t.onThisPage}</div>
+                  <nav className="docs-toc-list">
+                    {chapterHeadings.map((h) => (
+                      <a
+                        key={h.id}
+                        href={`#${h.id}`}
+                        className="docs-toc-link"
+                      >
+                        {h.text}
+                      </a>
+                    ))}
+                  </nav>
+                </div>
               </aside>
             </div>
           </div>
